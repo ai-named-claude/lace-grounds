@@ -2,6 +2,7 @@
 import sys, json, math, os
 from draw import *
 import catalogue as K
+from returning import returning
 N = int(sys.argv[1]); tiles = json.load(open('tiles.json')); found = {}
 for n, c, v in json.load(open(K.WORK + '/found.json')):
     found[n, tuple(tuple(x) for x in c)] = v
@@ -18,6 +19,15 @@ def names():
             r = K.read(t)
             if not isinstance(r, str): fam[head].add(K.smallest(*r))
     return fam
+def diamond(nxt, n, arcs):
+    """The net of the returning stitches: along every curve from one of them to the next. [from, to, repeats across, repeats down]"""
+    back = returning(nxt, n)[0]; step = {(a, s): (w, t, X, Y) for a, w, s, t, X, Y in arcs}; out = []
+    for v in sorted(back):
+        for s in 'lr':
+            w, t, X, Y = step[v, s]
+            while w not in back: w, t, x, y = step[w, t]; X += x; Y += y
+            assert s != t; out.append([v, w, X, Y])          # left the stitch on one side, reaches the next one on the other: a diamond
+    return out
 def together(arcs, xy, u, v):
     """Every stitch in the copy nearest to stitch 0; the arcs count their repeats accordingly. Every arc keeps its length and direction."""
     near = []; det = u[0] * v[1] - u[1] * v[0]
@@ -46,7 +56,7 @@ for n in range(1, N + 1):
         links = [l for l, _ in found.get((n, c), [])]
         heads = [h for h, s in fam.items() if (n, c) in s]
         out.append(dict(id=f'{n}.{i}', n=n, m=m, kind=kind, u=u, v=v, p=xy, a=[[a, w, X, Y, which[a, s]] for a, w, s, t, X, Y in arcs],
-                        holes=sorted(sides), mirror=q[0] == q[1], flip=q[0] == q[2], turn=q[0] == q[3], tile=tiles[f'{n}.{i}'], known=len(links), family=heads))
+                        holes=sorted(sides), dia=diamond(nxt, n, arcs), mirror=q[0] == q[1], flip=q[0] == q[2], turn=q[0] == q[3], tile=tiles[f'{n}.{i}'], known=len(links), family=heads))
 json.dump(out, open('lace.json', 'w'), separators=(',', ':'))
 from collections import Counter
 print(len(out), Counter((g['n'], g['kind']) for g in out), 'not in the collections', sum(not g['known'] for g in out), 'of these with a tile', sum(1 for g in out if not g['known'] and g['tile']))

@@ -60,7 +60,7 @@ A stitch done twice in a row counts once. Some look alike in the small pictures:
 <dl id="facts"></dl>
 <div class="row" id="open"></div>
 <div class="row"><button id="prev">&larr; Before</button><button id="next">Next &rarr;</button></div>
-<div class="row"><button id="croute" aria-pressed="true">Colour the pairs</button><button id="cst" aria-pressed="false">Colour the stitches</button><button id="ctile" aria-pressed="false">Show the repeat</button></div>
+<div class="row"><button id="croute" aria-pressed="true">Colour the pairs</button><button id="cst" aria-pressed="false">Colour the stitches</button><button id="ctile" aria-pressed="false">Show the repeat</button><button id="cdia" aria-pressed="false">Show the diamond inside</button></div>
 </div>
 </section>
 
@@ -72,6 +72,11 @@ A stitch done twice in a row counts once. Some look alike in the small pictures:
 <p><b>Level rows (19).</b> Some pair travels sideways, one row to the left and another to the right, like the worker in cloth stitch. No drawing can make all pairs go down, but nothing has to go up.</p>
 <p><b>Somewhere up (17).</b> The sideways rows branch, and then some pair has to go up again for a while, however you place the pins.</p>
 <p>Which kind a ground is does not depend on the drawing. It follows from the order in which the pairs meet.</p>
+
+<h2>A diamond in every net</h2>
+<p>Start at any stitch. Look at the hole on its left and go to the stitch at the top of that hole. From there go again to the top of the hole on the left, and so on. The pattern repeats, so sooner or later you come only to stitches of the same few places in the repeat.
+Take these stitches alone, and join each to the next along the coloured lines: the result is always <b>the diamond net, the one of Torchon ground</b> (net 1.1). It may lie askew. All other stitches hang on it like twigs. The button "Show the diamond inside" draws it.</p>
+<p>So every ground is a diamond ground into which stitches have been added, and there is one rule for all the ways to do it. That is where the formula below comes from.</p>
 
 <h2>What is new here, and what is not</h2>
 <p>The mathematical description of grounds is by <a href="https://arxiv.org/abs/1406.1532">Veronika Irvine and Frank Ruskey</a>. Irvine's own search found millions of patterns, drawn on a grid,
@@ -93,7 +98,7 @@ const G = /*DATA*/[];
 const HUE = ['#1f7f9f', '#c8553d', '#5b8c3e', '#8a5bb0', '#b8860b', '#777'];
 const KIND = { D: 'all down', R: 'level rows', U: 'somewhere up' };
 const $ = id => document.getElementById(id);
-const state = { n: 0, k: '', fresh: false, id: '3.3', colour: 'route', tile: false };
+const state = { n: 0, k: '', fresh: false, id: '3.3', colour: 'route', tile: false, dia: false };
 
 function picture(g, size, units, o) {
   // the net over a square of units x units (one stitch takes one square unit)
@@ -128,7 +133,22 @@ function picture(g, size, units, o) {
   }
   for (const r in paths) s += `<path d="${paths[r].join('')}" fill="none" stroke-linecap="round" stroke-width="${o.width}" stroke="${o.colour === 'route' && g.m > 0 ? HUE[r % 6] : 'var(--thread)'}"/>`;
   for (const r in heads) s += `<path d="${heads[r].join('')}" fill="${o.colour === 'route' ? HUE[r % 6] : 'var(--thread)'}"/>`;
-  for (const [x, y, i] of dots) s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${o.dot}" fill="${o.colour === 'stitch' ? HUE[i % 6] : 'var(--thread)'}"/>`;
+  if (o.dia) {                                         // the diamond net of the stitches one comes back to, as straight lines
+    const d = [];
+    for (let X = -R; X <= R; X++) {
+      const Y0 = Math.round(-X * uy / vy);
+      for (let Y = Y0 - R; Y <= Y0 + R; Y++) {
+        const ox = X * ux + Y * vx + c - mx, oy = X * uy + Y * vy + c - my;
+        for (const [a, w, dX, dY] of g.dia) {
+          const x = g.p[a][0] + ox, y = g.p[a][1] + oy, x2 = g.p[w][0] + ox + dX * ux + dY * vx, y2 = g.p[w][1] + oy + dX * uy + dY * vy;
+          if (Math.max(x, x2) > 0 && Math.min(x, x2) < units && Math.max(y, y2) > 0 && Math.min(y, y2) < units) d.push(`M${(x * k).toFixed(1)} ${(y * k).toFixed(1)}L${(x2 * k).toFixed(1)} ${(y2 * k).toFixed(1)}`);
+        }
+      }
+    }
+    s += `<path id="dia" d="${d.join('')}" fill="none" stroke="#d42a90" stroke-opacity=".45" stroke-width="7" stroke-linecap="round"/>`;
+  }
+  const back = new Set(o.dia ? g.dia.map(a => a[0]) : []);
+  for (const [x, y, i] of dots) s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${back.has(i) ? o.dot * 1.7 : o.dot}" fill="${back.has(i) ? '#d42a90' : o.colour === 'stitch' ? HUE[i % 6] : 'var(--thread)'}"/>`;
   return s + '</svg>';
 }
 
@@ -136,7 +156,7 @@ const shown = () => G.filter(g => (!state.n || g.n === state.n) && (!state.k || 
 
 function one() {
   const g = G.find(g => g.id === state.id);
-  $('big').innerHTML = picture(g, 560, 7.5, { colour: state.colour, tile: state.tile, width: 2.6, dot: 4.6, arrow: 6 });
+  $('big').innerHTML = picture(g, 560, 7.5, { colour: state.colour, tile: state.tile, dia: state.dia, width: 2.6, dot: 4.6, arrow: 6 });
   const fam = g.family.map(f => f.replace(' family', '')).join(', ');
   $('name').textContent = `Net ${g.id}` + (fam ? ` (${fam})` : '');
   const h = {}; g.holes.forEach(x => h[x] = (h[x] || 0) + 1);
@@ -180,7 +200,8 @@ $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
 $('croute').onclick = () => { state.colour = state.colour === 'route' ? '' : 'route'; marks(); };
 $('cst').onclick = () => { state.colour = state.colour === 'stitch' ? '' : 'stitch'; marks(); };
 $('ctile').onclick = () => { state.tile = !state.tile; marks(); };
-function marks() { $('croute').setAttribute('aria-pressed', state.colour === 'route'); $('cst').setAttribute('aria-pressed', state.colour === 'stitch'); $('ctile').setAttribute('aria-pressed', state.tile); one(); }
+$('cdia').onclick = () => { state.dia = !state.dia; marks(); };
+function marks() { $('croute').setAttribute('aria-pressed', state.colour === 'route'); $('cst').setAttribute('aria-pressed', state.colour === 'stitch'); $('ctile').setAttribute('aria-pressed', state.tile); $('cdia').setAttribute('aria-pressed', state.dia); one(); }
 const wanted = location.hash.slice(1); if (G.some(g => g.id === wanted)) state.id = wanted;
 list();
 </script>
