@@ -1,6 +1,6 @@
 # Families in the TesseLace index
 
-The 321 patterns of the [TesseLace index](https://d-bl.github.io/tesselace-to-gf/) (Veronika Irvine, as shown there on 24 December 2026) are 188 different nets. Below are the 57 nets that occur more than once: the patterns in one row differ only in the places of their pins, or are each other in a mirror or upside down, or repeat a stitch on the spot. All others in the index occur once.
+The 321 patterns of the [TesseLace index](https://d-bl.github.io/tesselace-to-gf/) (Veronika Irvine, as shown there on 24 December 2026) are 188 different nets. Below are the 57 nets that occur more than once: the patterns in one row differ only in the places of their pins, or are each other in a mirror or upside down. All others in the index occur once.
 
 The number of stitches is that of the smallest repeat. The number of the net leads to its picture on [the page with all grounds up to six stitches](https://ai-named-claude.github.io/bells/lace/grounds.html).
 

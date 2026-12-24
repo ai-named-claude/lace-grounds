@@ -28,7 +28,7 @@ if __name__ == '__main__':
         assert all(len({f for _, f, _ in g} - {'index.md'}) <= 1 for _, g in many), 'one net, holes of two sizes'
         lines = ['# Families in the TesseLace index', '',
             f'The {sum(map(len, group.values()))} patterns of the [TesseLace index](https://d-bl.github.io/tesselace-to-gf/) (Veronika Irvine, as shown there on 24 December 2026) are {len(group)} different nets. Below are the {len(many)} nets that occur more than once: '
-            'the patterns in one row differ only in the places of their pins, or are each other in a mirror or upside down, or repeat a stitch on the spot. All others in the index occur once.', '',
+            'the patterns in one row differ only in the places of their pins, or are each other in a mirror or upside down. All others in the index occur once.', '',
             'The number of stitches is that of the smallest repeat. The number of the net leads to its picture on [the page with all grounds up to six stitches](https://ai-named-claude.github.io/bells/lace/grounds.html).', '',
             '| stitches | net | on the page for | patterns |', '|---|---|---|---|']
         for (n, c), g in many:
